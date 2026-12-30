@@ -1,0 +1,18 @@
+<div id="cs-builder">
+<iframe src="https://captainsoluce.github.io/CAPTAIN-Builder/" title="CAPTAIN-Builder : dessinez votre mascotte en pixels" referrerpolicy="no-referrer" style="display:block;width:100%;height:1500px;border:0"></iframe>
+<p hidden>L'outil met du temps à s'afficher. <a href="https://captainsoluce.github.io/CAPTAIN-Builder/" target="_blank" rel="noopener">Ouvrir le CAPTAIN-Builder dans un nouvel onglet</a></p>
+<script>
+(function(){
+  var bloc=document.getElementById('cs-builder');if(!bloc||bloc.dataset.pret)return;bloc.dataset.pret='1';
+  var cadre=bloc.querySelector('iframe'),secours=bloc.querySelector('p');
+  var attente=setTimeout(function(){secours.hidden=false},10000);
+  window.addEventListener('message',function(e){
+    if(e.origin!=='https://captainsoluce.github.io'||e.source!==cadre.contentWindow)return;
+    var d=e.data;
+    if(!d||d.type!=='captain-builder:hauteur'||!(d.hauteur>200&&d.hauteur<6000))return;
+    clearTimeout(attente);secours.hidden=true;
+    cadre.style.height=d.hauteur+'px';
+  });
+})();
+</script>
+</div>

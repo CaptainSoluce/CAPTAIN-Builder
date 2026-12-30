@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAPTAIN-Builder</title>
+<meta name="description" content="Dessinez votre version de CAPTAIN, la mascotte de Captain Soluce, pixel par pixel, et téléchargez-la en SVG.">
+<link rel="canonical" href="https://www.captainsoluce.fr/captain-builder">
+<style>
+html,body{margin:0;padding:0;background:transparent}
+body{font-family:Roboto,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;text-align:center}
+</style>
+</head>
+<body>
+<div id="cs-atelier">
+<style>
+#cs-atelier{--ink:#181716;--mut:#5b5f6b;--line:#e3e6ee;--panel:#f6f7fb;--bg:#fff;color:var(--ink);font-family:inherit;font-size:16px;line-height:1.5;max-width:1240px;margin:0 auto;padding:16px 0}
+#cs-atelier *{box-sizing:border-box;min-width:0}
+#cs-atelier h2{font-size:18px;margin:0 0 10px;line-height:1.2;font-weight:700;color:var(--ink)}
+#cs-atelier .cs-wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:'draw pres' 'prev prev';gap:20px;align-items:stretch}
+@media(max-width:900px){#cs-atelier .cs-wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:'draw' 'pres' 'prev';grid-template-rows:auto}}
+#cs-atelier .cs-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+#cs-atelier .cs-bar,#cs-atelier .cs-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#cs-atelier .cs-bar{margin-bottom:12px}
+#cs-atelier .cs-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+#cs-atelier button,#cs-atelier select{font:500 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:normal;margin:0}
+#cs-atelier .cs-seg button{border:0;border-radius:0}
+#cs-atelier button[aria-pressed=true]{background:var(--ink);color:#fff}
+#cs-atelier button:hover{border-color:var(--mut)}
+#cs-atelier button:focus-visible,#cs-atelier select:focus-visible,#cs-atelier input:focus-visible{outline:3px solid #1240e0;outline-offset:2px}
+#cs-atelier button.cs-pri{background:var(--ink);border-color:var(--ink);color:#fff}
+#cs-atelier button:disabled{opacity:.4;cursor:default}
+#cs-atelier .cs-board{position:relative;aspect-ratio:1;width:100%;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+#cs-atelier .cs-board svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;display:block}
+#cs-atelier .cs-hint{font-size:13px;color:var(--mut);margin:8px 0 0}
+#cs-atelier .cs-pres{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+#cs-atelier .cs-pres button{height:auto;padding:8px 4px;display:grid;justify-items:center;gap:4px;font-size:13px;line-height:1.2}
+#cs-atelier .cs-pres button[aria-pressed=true]{background:var(--bg);color:var(--ink);border:2px solid var(--ink)}
+#cs-atelier .cs-pres svg{width:44px;height:44px;background:#fff;border-radius:6px;padding:2px;display:block}
+#cs-atelier .cs-prev{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+#cs-atelier .cs-pv{border-radius:10px;padding:12px;display:flex;align-items:flex-end;justify-content:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);background:#fff}
+#cs-atelier .cs-pv.cs-d{background:#181716}
+#cs-atelier .cs-pv span{display:block}#cs-atelier .cs-pv svg{display:block;width:100%;height:100%}
+#cs-atelier .cs-msg{font-size:14px;color:var(--mut);min-height:20px;margin:8px 0 0}
+#cs-atelier [hidden]{display:none!important}
+@media(max-width:600px){#cs-atelier .cs-bar button,#cs-atelier .cs-seg button{padding:0 10px;font-size:14px}}
+</style>
+<div class="cs-wrap">
+<section class="cs-card" style="grid-area:draw">
+<div class="cs-board"><svg data-id="board" role="img" aria-label="Plan de travail du sigle"></svg></div>
+<p class="cs-hint">Touchez une case pour ajouter ou retirer un pixel. Dans la tête, les cases suivent la grille du visage ; autour, celle du contour.</p>
+<div class="cs-row" style="margin-top:12px"><button type="button" data-a="orig">Revenir au logo d'origine</button><button type="button" class="cs-pri" data-a="svg">Télécharger le SVG</button></div>
+<p class="cs-msg" data-id="msg"></p>
+</section>
+<section class="cs-card" style="grid-area:pres">
+<div class="cs-seg" role="group" aria-label="Catégorie" style="margin-bottom:12px">
+<button type="button" data-cat="e" aria-pressed="true">Émotions</button><button type="button" data-cat="s" aria-pressed="false">Situations</button><button type="button" data-cat="c" aria-pressed="false">Compétences</button>
+</div>
+<div class="cs-pres" data-id="pres"></div>
+</section>
+<section class="cs-card" style="grid-area:prev">
+<h2>Aperçu</h2>
+<div class="cs-prev"><div class="cs-pv" data-id="pvL"></div><div class="cs-pv cs-d" data-id="pvD"></div></div>
+</section>
+</div>
+<script>
+(function(){
+var root=document.getElementById('cs-atelier');if(!root||root.dataset.ready)return;root.dataset.ready='1';
+const PRESETS=[{"n":"Original","k":"e","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12","v":"4,2;8,2;4,3;8,3;4,5;8,5;5,6;6,6;7,6"},{"n":"Joie","k":"e","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12","v":"4,2;8,2;3,3;5,3;7,3;9,3;3,5;9,5;4,6;5,6;6,6;7,6;8,6"},{"n":"Tristesse","k":"e","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12","v":"4,2;8,2;4,3;8,3;5,5;6,5;7,5;4,6;8,6"},{"n":"Surprise","k":"e","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12","v":"4,1;8,1;4,2;8,2;4,3;8,3;5,5;6,5;7,5;5,6;7,6;5,7;6,7;7,7"},{"n":"Clin d'œil","k":"e","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12","v":"4,2;4,3;7,3;8,3;9,3;4,5;8,5;5,6;6,6;7,6"},{"n":"Colère","k":"e","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12","v":"4,1;8,1;5,2;7,2;4,3;8,3;5,5;6,5;7,5;4,6;8,6"},{"n":"Sommeil","k":"e","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;12,-4;13,-4;14,-4;15,-4;14,-3;13,-2;12,-1;13,-1;14,-1;15,-1","v":"3,3;4,3;8,3;9,3;6,6"},{"n":"Amour","k":"e","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;13,-4;15,-4;12,-3;13,-3;14,-3;15,-3;16,-3;13,-2;14,-2;15,-2;14,-1","v":"3,1;5,1;7,1;9,1;3,2;4,2;5,2;7,2;8,2;9,2;4,3;8,3;4,5;8,5;5,6;6,6;7,6"},{"n":"Confus","k":"e","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12","v":"4,2;4,3;8,3;5,5;7,5;4,6;6,6;8,6"},{"n":"Alerte","k":"s","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;14,1;14,2;14,3;14,4;14,6","v":"4,1;8,1;4,2;8,2;4,3;8,3;5,6;6,6;7,6"},{"n":"Cool","k":"e","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12","v":"3,2;4,2;5,2;6,2;7,2;8,2;9,2;3,3;4,3;5,3;7,3;8,3;9,3;8,5;5,6;6,6;7,6"},{"n":"Neutre","k":"e","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12","v":"4,2;8,2;4,3;8,3;5,6;6,6;7,6"},{"n":"Rire","k":"e","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12","v":"4,2;8,2;3,3;5,3;7,3;9,3;3,5;4,5;5,5;6,5;7,5;8,5;9,5;4,6;5,6;6,6;7,6;8,6;5,7;6,7;7,7"},{"n":"Pleurs","k":"e","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12","v":"8,2;2,2;3,2;7,2;9,2;4,2;4,4;9,4;9,5;4,5;9,3;4,3;4,7;5,7;6,7;5,2;10,2"},{"n":"Attentif","k":"e","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12","v":"4,2;8,2;2,2;3,2;7,2;9,2;3,4;3,5;8,4;8,5;4,7;5,7;6,7;7,7"},{"n":"Stress","k":"e","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;15,0;14,1;15,1;14,2;15,2","v":"4,1;8,1;4,2;8,2;4,3;8,3;5,5;7,5;4,6;6,6;8,6"},{"n":"Réflexion","k":"e","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;12,-2;14,-2;16,-2","v":"5,1;9,1;5,2;9,2;6,6;7,6;8,6"},{"n":"Malicieux","k":"e","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12","v":"3,1;4,1;4,2;8,2;4,3;8,3;8,5;4,6;5,6;6,6;7,6"},{"n":"Timide","k":"e","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12","v":"4,3;8,3;2,5;3,5;9,5;10,5;6,6"},{"n":"Bug","k":"s","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12","v":"3,1;5,1;7,1;9,1;4,2;8,2;3,3;5,3;7,3;9,3;5,5;7,5;4,6;6,6;8,6"},{"n":"Question","k":"s","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;14,1;15,1;16,1;16,2;15,3;16,3;15,4;15,6","v":"4,2;4,3;8,3;5,5;7,5;4,6;6,6;8,6"},{"n":"Idée","k":"s","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;2,-7;5,-7;6,-7;7,-7;10,-7;4,-6;8,-6;1,-5;4,-5;8,-5;11,-5;5,-4;7,-4;5,-3;6,-3;7,-3;5,-2;6,-2;7,-2","v":"4,1;8,1;4,2;8,2;4,3;8,3;4,5;8,5;5,6;6,6;7,6"},{"n":"Réseau","k":"s","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;4,-4;5,-4;6,-4;7,-4;8,-4;3,-3;9,-3;5,-2;6,-2;7,-2;6,-1","v":"4,2;8,2;4,3;8,3;4,5;8,5;5,6;6,6;7,6"},{"n":"Intervention","k":"s","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;4,-3;5,-3;6,-3;7,-3;8,-3;3,-2;4,-2;5,-2;6,-2;7,-2;8,-2;9,-2;1,-1;2,-1;3,-1;4,-1;5,-1;6,-1;7,-1;8,-1;9,-1;10,-1;11,-1","v":"4,2;8,2;4,3;8,3;4,5;8,5;5,6;6,6;7,6"},{"n":"Expert","k":"s","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12","v":"3,2;4,2;5,2;7,2;8,2;9,2;3,3;5,3;6,3;7,3;9,3;3,4;4,4;5,4;7,4;8,4;9,4;5,6;6,6;7,6"},{"n":"Fête","k":"s","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;6,-3;5,-2;6,-2;7,-2;4,-1;5,-1;6,-1;7,-1;8,-1","v":"4,2;8,2;3,3;5,3;7,3;9,3;3,5;9,5;4,6;5,6;6,6;7,6;8,6"},{"n":"Succès","k":"s","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;3,-2;5,-2;7,-2;9,-2;3,-1;4,-1;5,-1;6,-1;7,-1;8,-1;9,-1","v":"4,2;8,2;3,3;5,3;7,3;9,3;3,5;9,5;4,6;5,6;6,6;7,6;8,6"},{"n":"Capitaine","k":"s","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;4,-4;5,-4;6,-4;7,-4;8,-4;9,-4;10,-4;3,-3;4,-3;5,-3;6,-3;7,-3;8,-3;9,-3;10,-3;11,-3;1,-2;2,-2;3,-2;4,-2;5,-2","v":"4,2;8,2;4,3;8,3;4,5;8,5;5,6;6,6;7,6"},{"n":"Pirate","k":"s","b":"12,0;13,-1;14,-2;0,0;-1,-1;-2,-2;12,9;13,10;0,9;-1,10;-2,11;14,-3;15,-2;15,-1;15,0;14,0;12,-2;12,-3;13,-3;-3,-2;-2,-3;-1,-3;0,-3;0,-2;-3,-1;-3,0;-2,0;14,11;14,9;15,9;15,10;15,11;14,12;13,12;12,12;12,11;-2,12;-1,12;0,12;0,11;-3,11;-3,10;-3,9;-2,9","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12","v":"3,2;4,2;5,2;8,2;3,3;4,3;5,3;8,3;4,5;8,5;5,6;6,6;7,6;2,4;6,1"},{"n":"Parole 1","k":"e","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12","v":"4,2;8,2;4,3;8,3;8,6;4,6;7,6;6,6;5,6"},{"n":"Parole 2","k":"e","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12","v":"4,2;8,2;4,3;8,3;8,6;4,6;7,6;6,6;5,6;5,7;6,7;7,7"},{"n":"Diagnostic","k":"c","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;15,1;16,1;17,1;14,2;18,2;14,3;18,3;14,4;18,4;15,5;16,5;17,5;18,6;19,7","v":"5,2;9,2;5,3;9,3;6,6;7,6;8,6"},{"n":"Conseils","k":"c","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;13,-6;14,-6;15,-6;16,-6;17,-6;18,-6;19,-6;13,-5;19,-5;13,-4;15,-4;16,-4;17,-4;19,-4;13,-3;19,-3;13,-2;14,-2;15,-2;16,-2;17,-2;18,-2;19,-2;14,-1","v":"4,2;8,2;4,3;8,3;4,5;8,5;5,6;6,6;7,6"},{"n":"Mise en œuvre","k":"c","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;16,-7;15,-6;16,-6;17,-6;15,-5;17,-5;15,-4;16,-4;17,-4;15,-3;16,-3;17,-3;14,-2;15,-2;16,-2;17,-2;18,-2;14,-1;16,-1;18,-1;16,0","v":"4,2;8,2;4,3;8,3;4,5;8,5;5,6;6,6;7,6"},{"n":"Audit","k":"c","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;16,1;17,1;14,2;15,2;16,2;17,2;18,2;19,2;14,3;19,3;14,4;16,4;17,4;19,4;14,5;19,5;14,6;16,6;17,6;19,6;14,7;19,7;14,8;15,8;16,8;17,8;18,8;19,8","v":"3,2;4,2;5,2;7,2;8,2;9,2;3,3;5,3;6,3;7,3;9,3;3,4;4,4;5,4;7,4;8,4;9,4;5,6;6,6;7,6"},{"n":"DSI externalisée","k":"c","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;15,2;16,2;17,2;18,2;15,3;18,3;14,4;15,4;16,4;17,4;18,4;19,4;14,5;15,5;18,5;19,5;14,6;15,6;16,6;17,6;18,6;19,6;14,7;15,7;16,7;17,7;18,7;19,7","v":"3,2;4,2;5,2;6,2;7,2;8,2;9,2;3,3;4,3;5,3;7,3;8,3;9,3;8,5;5,6;6,6;7,6"},{"n":"Assistance à maîtrise d'ouvrage (AMO)","k":"c","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;14,0;15,0;16,0;17,0;14,1;15,1;16,1;17,1;18,1;14,2;15,2;16,2;17,2;15,3;16,4;17,4;18,4;19,4;15,5;16,5;17,5;18,5;19,5;16,6;17,6;18,6;19,6;15,7;15,8;14,9;15,9;16,9","v":"4,2;8,2;4,3;8,3;4,5;8,5;5,6;6,6;7,6"},{"n":"Maîtrise d'œuvre (MOE)","k":"c","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;13,-5;14,-5;15,-5;16,-5;17,-5;18,-5;19,-5;15,-4;19,-4;15,-3;19,-3;15,-2;18,-2;19,-2;15,-1;15,0;15,1;15,2;15,3;15,4;15,5;15,6;15,7;14,8;15,8;16,8","v":"4,2;8,2;4,3;8,3;4,5;8,5;5,6;6,6;7,6"},{"n":"Cartographie et documentation","k":"c","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;15,1;16,1;17,1;14,2;15,2;17,2;18,2;14,3;15,3;16,3;17,3;18,3;15,4;16,4;17,4;16,5;14,7;15,7;16,7;17,7;18,7","v":"5,2;9,2;5,3;9,3;6,6;7,6;8,6"},{"n":"RGPD & SMSI (ISO 27000)","k":"c","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;14,1;15,1;16,1;17,1;18,1;14,2;16,2;18,2;14,3;16,3;18,3;14,4;18,4;15,5;17,5;16,6","v":"4,2;8,2;4,3;8,3;5,6;6,6;7,6"},{"n":"Supervision, maintenance & continuité d'activité","k":"c","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;14,1;15,1;16,1;17,1;18,1;19,1;14,2;19,2;14,3;16,3;18,3;19,3;14,4;15,4;17,4;19,4;14,5;15,5;16,5;17,5;18,5;19,5;16,6;17,6;15,7;16,7;17,7;18,7","v":"4,2;8,2;4,3;8,3;4,5;8,5;5,6;6,6;7,6"},{"n":"Infra & réseau","k":"c","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;14,1;15,1;16,1;18,1;14,3;15,3;16,3;18,3;14,5;15,5;16,5;18,5;16,6;16,7;14,8;15,8;16,8;17,8;18,8","v":"4,2;8,2;4,3;8,3;4,5;8,5;5,6;6,6;7,6"},{"n":"Sauvegarde et PRA","k":"c","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;14,1;15,1;16,1;17,1;18,1;14,2;16,2;17,2;19,2;14,3;19,3;14,4;16,4;17,4;19,4;14,5;16,5;17,5;19,5;14,6;15,6;16,6;17,6;18,6;19,6","v":"4,2;8,2;4,3;8,3;4,5;8,5;5,6;6,6;7,6"},{"n":"Récupération des données","k":"c","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;16,-3;15,-2;16,-2;17,-2;14,-1;16,-1;18,-1;16,0;15,1;16,1;17,1;14,2;15,2;16,2;17,2;18,2;14,4;15,4;16,4;17,4;18,4;14,6;15,6;16,6;17,6;18,6;15,7;16,7;17,7","v":"4,2;8,2;3,3;5,3;7,3;9,3;3,5;9,5;4,6;5,6;6,6;7,6;8,6"},{"n":"Cybersécurité","k":"c","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;15,1;16,1;17,1;14,2;18,2;14,3;18,3;14,4;15,4;16,4;17,4;18,4;14,5;15,5;17,5;18,5;14,6;15,6;16,6;17,6;18,6","v":"4,2;8,2;4,3;8,3;5,6;6,6;7,6"},{"n":"Renfort d'activité","k":"c","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;14,-7;15,-7;16,-7;17,-7;18,-7;13,-6;19,-6;13,-5;15,-5;17,-5;19,-5;13,-4;19,-4;13,-3;19,-3;14,-2;15,-2;16,-2;17,-2;18,-2;17,-1","v":"4,2;8,2;3,3;5,3;7,3;9,3;3,5;9,5;4,6;5,6;6,6;7,6;8,6"},{"n":"Odoo","k":"c","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;14,1;16,1;18,1;14,3;16,3;18,3;14,5;16,5;18,5","v":"4,2;8,2;4,3;8,3;4,5;8,5;5,6;6,6;7,6"},{"n":"Support","k":"s","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;1,-3;2,-3;3,-3;4,-3;5,-3;6,-3;7,-3;8,-3;9,-3;10,-3;11,-3;0,-2;12,-2;-1,-1;-1,0;-1,1;-1,2;-1,3;-1,4;-1,5;-2,3;-2,4;-2,5;13,-1;13,0;13,1;13,2;13,3;13,4;13,5;14,3;14,4;14,5;14,6;14,7;13,8","v":"4,2;8,2;3,3;5,3;7,3;9,3;3,5;9,5;4,6;5,6;6,6;7,6;8,6"},{"n":"Pause café","k":"s","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;15,1;17,1;14,2;16,2;14,4;15,4;16,4;17,4;18,4;19,4;14,5;15,5;16,5;17,5;19,5;14,6;15,6;16,6;17,6;18,6;19,6;14,7;15,7;16,7;17,7;14,8;15,8;16,8;17,8;18,8;19,8","v":"4,2;8,2;3,3;5,3;7,3;9,3;5,6;6,6;7,6"},{"n":"Rendez-vous","k":"s","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;15,1;18,1;14,2;15,2;16,2;17,2;18,2;19,2;14,3;15,3;16,3;17,3;18,3;19,3;14,4;19,4;14,5;16,5;17,5;19,5;14,6;19,6;14,7;15,7;16,7;17,7;18,7;19,7","v":"4,2;8,2;4,3;8,3;4,5;8,5;5,6;6,6;7,6"},{"n":"E-mail","k":"s","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;14,2;15,2;16,2;17,2;18,2;19,2;14,3;15,3;18,3;19,3;14,4;16,4;17,4;19,4;14,5;19,5;14,6;15,6;16,6;17,6;18,6;19,6","v":"4,2;8,2;4,3;8,3;4,5;8,5;5,6;6,6;7,6"},{"n":"Patience","k":"s","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;14,1;15,1;16,1;17,1;18,1;15,2;16,2;17,2;16,3;15,4;17,4;14,5;15,5;16,5;17,5;18,5","v":"4,2;8,2;4,3;8,3;5,6;6,6;7,6"},{"n":"Mise à jour","k":"s","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;16,1;16,2;14,3;16,3;18,3;15,4;16,4;17,4;16,5;14,7;18,7;14,8;15,8;16,8;17,8;18,8","v":"4,2;8,2;4,3;8,3;4,5;8,5;5,6;6,6;7,6"},{"n":"Formation","k":"s","b":"","f":"2,0;3,0;4,0;5,0;6,0;7,0;8,0;9,0;10,0;1,1;11,1;0,2;12,2;0,3;12,3;0,4;12,4;0,5;12,5;0,6;12,6;0,7;12,7;1,8;11,8;2,9;3,9;4,9;5,9;6,9;7,9;10,9;8,10;10,10;9,11;10,11;10,12;3,-4;4,-4;5,-4;6,-4;7,-4;8,-4;9,-4;0,-3;1,-3;2,-3;3,-3;4,-3;5,-3;6,-3;7,-3;8,-3;9,-3;10,-3;11,-3;12,-3;4,-2;5,-2;6,-2;7,-2;8,-2;4,-1;5,-1;6,-1;7,-1;8,-1;12,-2;12,-1","v":"4,2;8,2;4,3;8,3;4,5;8,5;5,6;6,6;7,6"}];
+const P=22.45,S=20.4,R=4.2,V0=-7,V1=19,G=P-S;
+const $=id=>root.querySelector('[data-id="'+id+'"]');
+const k=(c,r)=>c+','+r;
+const n2=v=>Math.round(v*100)/100;
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const cs=str=>new Set(str?str.split(';'):[]);
+const fromPreset=p=>({bg:cs(p.b),frame:cs(p.f),face:cs(p.v),dx:p.dx||0,dy:p.dy==null?13.5:p.dy});
+const ORIG=PRESETS[0];
+const SW=['#181716','#ffffff','#1240e0','#e6261f','#00a05a','#ffb400'];
+const fresh=()=>Object.assign(fromPreset(ORIG),{color:'#181716',merge:true});
+let st=fresh(),cat='e',curName='';
+const snap=s=>({bg:[...s.bg],frame:[...s.frame],face:[...s.face],dx:s.dx,dy:s.dy,color:s.color,merge:s.merge});
+const unsnap=o=>({bg:new Set(o.bg||[]),frame:new Set(o.frame||[]),face:new Set(o.face||[]),dx:+o.dx||0,dy:o.dy==null?13.5:+o.dy,color:/^#[0-9a-f]{6}$/i.test(o.color)?o.color:'#181716',merge:o.merge!==false});
+try{const d=JSON.parse(localStorage.getItem('cs-sigle-odoo')||'null');if(d&&d.cur){st=unsnap(d.cur);curName=typeof d.name==='string'?d.name:''}}catch(e){}
+st.color='#181716';st.merge=true;
+const persist=()=>{try{localStorage.setItem('cs-sigle-odoo',JSON.stringify({cur:snap(st),name:curName}))}catch(e){}};
+const push=()=>{};
+
+function rectList(cells,ox,oy,merge){
+  const o=[],has=(c,r)=>cells.has(k(c,r)),w=n2(G+2*R);
+  for(const key of cells){const [c,r]=key.split(',').map(Number),x=n2(c*P+ox),y=n2(r*P+oy);
+    o.push([x,y,S,S,R]);if(!merge)continue;
+    if(has(c+1,r))o.push([n2(x+S-R),y,w,S,0]);
+    if(has(c,r+1))o.push([x,n2(y+S-R),S,w,0]);
+    if(has(c+1,r)&&has(c,r+1)&&has(c+1,r+1))o.push([n2(x+S-R),n2(y+S-R),w,w,0]);}
+  return o}
+const shapes=(cells,ox,oy,merge)=>rectList(cells,ox,oy,merge).map(([x,y,w,h,r])=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"'+(r?' rx="'+r+'"':'')+'/>').join('');
+// Cases accessibles depuis l'extérieur (le reste = contour + intérieur de la tête)
+function outside(frame){const lo=V0-1,hi=V1+1,seen=new Set([k(lo,lo)]),q=[[lo,lo]];
+  while(q.length){const [c,r]=q.pop();for(const [a,b] of [[c+1,r],[c-1,r],[c,r+1],[c,r-1]]){if(a<lo||a>hi||b<lo||b>hi)continue;const key=k(a,b);if(seen.has(key)||frame.has(key))continue;seen.add(key);q.push([a,b])}}
+  return seen}
+const visBg=(s,out)=>{if(!s.bg.size)return s.bg;out=out||outside(s.frame);return new Set([...s.bg].filter(x=>out.has(x)))};
+// Une case du visage est « dans la tête » si son centre tombe sur une case intérieure du contour
+const faceIn=(c,r,s,out)=>{const fc=Math.floor((c*P+s.dx+S/2+G/2)/P),fr=Math.floor((r*P+s.dy+S/2+G/2)/P),key=k(fc,fr);return !out.has(key)&&!s.frame.has(key)};
+function bbox(s){let a=1e9,b=1e9,c=-1e9,d=-1e9;
+  const add=(set,ox,oy)=>{for(const key of set){const [x,y]=key.split(',').map(Number);a=Math.min(a,x*P+ox);b=Math.min(b,y*P+oy);c=Math.max(c,x*P+ox+S);d=Math.max(d,y*P+oy+S)}};
+  add(visBg(s),0,0);add(s.frame,0,0);add(s.face,s.dx,s.dy);return a>c?null:[n2(a),n2(b),n2(c-a),n2(d-b)]}
+function svgOf(s,px,title){const bb=bbox(s);if(!bb)return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"></svg>';
+  const m=Math.max(bb[2],bb[3]),sz=px?' width="'+Math.round(px*bb[2]/m)+'" height="'+Math.round(px*bb[3]/m)+'"':'';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+bb.join(' ')+'"'+sz+'>'+(title?'<title>'+esc(title)+'</title>':'')+'<g fill="'+s.color+'"><g id="arriere-plan">'+shapes(visBg(s),0,0,s.merge)+'</g><g id="contour">'+shapes(s.frame,0,0,s.merge)+'</g><g id="visage" transform="translate('+n2(s.dx)+' '+n2(s.dy)+')">'+shapes(s.face,0,0,s.merge)+'</g></g></svg>'}
+const lum=h=>{const n=parseInt(h.slice(1),16);return(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255};
+
+const board=$('board'),vb=[V0*P-6,V0*P-6,(V1-V0)*P+S+12];
+board.setAttribute('viewBox',n2(vb[0])+' '+n2(vb[1])+' '+n2(vb[2])+' '+n2(vb[2]));
+function drawBoard(){
+  const dark=lum(st.color)>.6,bg=dark?'#181716':'#ffffff',gd=dark?'#2b2a29':'#eceef4',out=outside(st.frame);
+  let g='';for(let r=V0;r<=V1;r++)for(let c=V0;c<=V1;c++){
+    if(out.has(k(c,r))||st.frame.has(k(c,r)))g+='<rect x="'+n2(c*P)+'" y="'+n2(r*P)+'" width="'+S+'" height="'+S+'" rx="'+R+'"/>';
+    if(faceIn(c,r,st,out))g+='<rect x="'+n2(c*P+st.dx)+'" y="'+n2(r*P+st.dy)+'" width="'+S+'" height="'+S+'" rx="'+R+'"/>'}
+  const vis=visBg(st,out);
+  board.innerHTML='<rect x="'+n2(vb[0])+'" y="'+n2(vb[1])+'" width="'+n2(vb[2])+'" height="'+n2(vb[2])+'" fill="'+bg+'"/><g fill="'+gd+'">'+g+'</g>'+
+   '<g fill="'+st.color+'">'+shapes(vis,0,0,st.merge)+shapes(st.frame,0,0,st.merge)+shapes(st.face,st.dx,st.dy,st.merge)+'</g>'}
+function render(){
+  drawBoard();
+  const svg=svgOf(st),sv2=svgOf(Object.assign({},st,{color:lum(st.color)<.5?'#ffffff':st.color})),sz=[96,48,32,16];
+  $('pvL').innerHTML=sz.map(z=>'<span style="width:'+z+'px;height:'+z+'px">'+svg+'</span>').join('');
+  $('pvD').innerHTML=sz.map(z=>'<span style="width:'+z+'px;height:'+z+'px">'+sv2+'</span>').join('');
+  persist()}
+
+// Dessin : le calque est choisi selon l'endroit touché
+let paint=null;
+function pt(e){const p=board.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(board.getScreenCTM().inverse())}
+function target(p){const out=outside(st.frame);
+  const fc=Math.floor((p.x-st.dx+G/2)/P),fr=Math.floor((p.y-st.dy+G/2)/P),c=Math.floor((p.x+G/2)/P),r=Math.floor((p.y+G/2)/P);
+  if(st.face.has(k(fc,fr)))return{l:'face',key:k(fc,fr)};
+  if(st.frame.has(k(c,r)))return{l:'frame',key:k(c,r)};
+  if(st.bg.has(k(c,r))&&out.has(k(c,r)))return{l:'bg',key:k(c,r)};
+  if(faceIn(fc,fr,st,out))return{l:'face',key:k(fc,fr)};
+  if(c<V0||c>V1||r<V0||r>V1)return null;return{l:'frame',key:k(c,r)}}
+function cellIn(p,l){const ox=l==='face'?st.dx:0,oy=l==='face'?st.dy:0,c=Math.floor((p.x-ox+G/2)/P),r=Math.floor((p.y-oy+G/2)/P);
+  return c<V0||c>V1||r<V0||r>V1?null:k(c,r)}
+function apply(l,key){const set=st[l];if(paint.val)set.add(key);else set.delete(key);paint.last=key;drawBoard()}
+board.addEventListener('pointerdown',e=>{const t=target(pt(e));if(!t)return;e.preventDefault();board.setPointerCapture(e.pointerId);push();
+  paint={l:t.l,val:!st[t.l].has(t.key),last:''};apply(t.l,t.key)});
+board.addEventListener('pointermove',e=>{if(!paint)return;const key=cellIn(pt(e),paint.l);if(key&&key!==paint.last)apply(paint.l,key)});
+const stop=()=>{if(paint){paint=null;render()}};
+board.addEventListener('pointerup',stop);board.addEventListener('pointercancel',stop);
+
+// Contrôles
+root.querySelector('[data-a="orig"]').addEventListener('click',()=>{push();const c=st.color,m=st.merge;st=fresh();st.color=c;st.merge=m;curName='';render()});
+
+// Émotions et situations (SVG intégrés)
+function drawPres(){
+  root.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===cat));
+  $('pres').innerHTML=PRESETS.map((p,i)=>p.k!==cat?'':'<button type="button" data-p="'+i+'">'+svgOf(Object.assign(fromPreset(p),{color:'#181716',merge:true}))+esc(p.n)+'</button>').join('')}
+root.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.cat;drawPres()}));
+$('pres').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PRESETS[b.dataset.p];push();
+  Object.assign(st,fromPreset(p));curName=p.n;render()});
+
+// Export
+const say=t=>{$('msg').textContent=t};
+const fname=()=>'captainsoluce-sigle-'+((curName||'variante').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'variante');
+function save(name,text){
+  // Fichier binaire générique : le navigateur l'enregistre au lieu de l'afficher dans un onglet
+  const blob=new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+text],{type:'application/octet-stream'});
+  if(window.navigator&&navigator.msSaveOrOpenBlob){navigator.msSaveOrOpenBlob(blob,name);return}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.rel='noopener';
+  // Lien hors de la page : aucun script du site ne peut intercepter le clic
+  a.dispatchEvent(new MouseEvent('click',{bubbles:false,cancelable:true,view:window}));
+  setTimeout(()=>URL.revokeObjectURL(u),4000)}
+root.querySelector('[data-a="svg"]').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();save(fname()+'.svg',svgOf(st,0,curName));say('Fichier '+fname()+'.svg téléchargé.')});
+
+drawPres();render();
+})();
+</script>
+</div>
+<script>
+// Donne sa hauteur à la page qui affiche l'outil dans un cadre
+(function(){
+  if(window.parent===window)return;
+  var outil=document.getElementById('cs-atelier'),derniere=0;
+  function envoyer(){
+    var h=Math.ceil(outil.getBoundingClientRect().height);
+    if(h===derniere)return;
+    derniere=h;
+    window.parent.postMessage({type:'captain-builder:hauteur',hauteur:h},'*');
+  }
+  new ResizeObserver(envoyer).observe(outil);
+  envoyer();
+})();
+</script>
+</body>
+</html>
