@@ -177,6 +177,7 @@ drawPres();render();
 // Donne sa hauteur à la page qui affiche l'outil dans un cadre
 (function(){
   if(window.parent===window)return;
+  document.documentElement.style.overflow='hidden';
   var outil=document.getElementById('cs-atelier'),derniere=0;
   function envoyer(){
     var h=Math.ceil(outil.getBoundingClientRect().height);
