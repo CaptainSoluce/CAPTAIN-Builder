@@ -1,17 +1,25 @@
 <div id="cs-builder">
-<iframe src="https://captainsoluce.github.io/CAPTAIN-Builder/" title="CAPTAIN-Builder : dessinez votre mascotte en pixels" referrerpolicy="no-referrer" style="display:block;width:100%;height:1500px;border:0"></iframe>
-<p hidden>L'outil met du temps à s'afficher. <a href="https://captainsoluce.github.io/CAPTAIN-Builder/" target="_blank" rel="noopener">Ouvrir le CAPTAIN-Builder dans un nouvel onglet</a></p>
+<iframe title="CAPTAIN-Builder : dessinez votre mascotte en pixels" sandbox="allow-scripts allow-downloads" style="display:block;width:100%;height:1500px;border:0"></iframe>
+<p hidden="hidden">Le CAPTAIN-Builder n'a pas pu être chargé. Vérifiez votre connexion, puis rechargez la page.</p>
 <script>
 (function(){
-  var bloc=document.getElementById('cs-builder');if(!bloc||bloc.dataset.pret)return;bloc.dataset.pret='1';
-  var cadre=bloc.querySelector('iframe'),secours=bloc.querySelector('p');
-  var attente=setTimeout(function(){secours.hidden=false},10000);
+  var bloc=document.getElementById('cs-builder');
+  if(!bloc || bloc.dataset.pret)return;
+  bloc.dataset.pret='1';
+  var source='https://raw.githubusercontent.com/CaptainSoluce/CAPTAIN-Builder/main/index.html';
+  var cadre=bloc.querySelector('iframe'),erreur=bloc.querySelector('p');
   window.addEventListener('message',function(e){
-    if(e.origin!=='https://captainsoluce.github.io'||e.source!==cadre.contentWindow)return;
-    var d=e.data;
-    if(!d||d.type!=='captain-builder:hauteur'||!(d.hauteur>200&&d.hauteur<6000))return;
-    clearTimeout(attente);secours.hidden=true;
-    cadre.style.height=d.hauteur+'px';
+    if(e.source!==cadre.contentWindow || !e.data || e.data.type!=='captain-builder:hauteur')return;
+    var h=Number(e.data.hauteur);
+    if(h>200)cadre.style.height=Math.min(h,6000)+'px';
+  });
+  fetch(source,{credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.text();
+  }).then(function(code){
+    cadre.srcdoc=code;
+  }).catch(function(){
+    cadre.hidden=true;cadre.style.display='none';erreur.hidden=false;
   });
 })();
 </script>

@@ -3,7 +3,6 @@
 Éditeur en ligne de CAPTAIN, la mascotte de [Captain Soluce](https://www.captainsoluce.fr) : dessinez-la pixel par pixel, partez d'un des modèles proposés, puis téléchargez votre création en SVG.
 
 - Sur le site : https://www.captainsoluce.fr/captain-builder
-- Version seule : https://captainsoluce.github.io/CAPTAIN-Builder/
 
 ## Fichiers
 
@@ -12,13 +11,13 @@
 
 ## Mise à jour
 
-GitHub Pages publie la branche `main`. Toute modification de `index.html` sur cette branche apparaît sur le site en quelques minutes, sans toucher à Odoo.
+À chaque chargement, la page du site lit `index.html` sur la branche `main` et l'affiche dans un cadre isolé. Une modification de ce fichier apparaît donc sur le site sans toucher à Odoo, après quelques minutes de cache.
 
 Les modèles sont dans la constante `PRESETS` : `n` nom, `k` catégorie (`e` émotion, `s` situation, `c` compétence), `b` arrière-plan, `f` contour, `v` visage, `dx` et `dy` décalage du visage.
 
 ## Données
 
-Le dessin en cours est gardé dans le navigateur du visiteur. L'outil n'envoie rien. Comme pour tout site hébergé sur GitHub Pages, GitHub reçoit l'adresse IP des visiteurs.
+L'outil n'envoie rien. Le code est chargé depuis GitHub, qui reçoit donc l'adresse IP des visiteurs. Sur le site, le dessin en cours n'est pas conservé après un rechargement : il faut télécharger le SVG.
 
 ## Crédits
 
