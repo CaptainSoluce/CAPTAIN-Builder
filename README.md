@@ -21,6 +21,6 @@ L'outil n'envoie rien. Le code est chargé depuis GitHub, qui reçoit donc l'adr
 
 ## Droits
 
-© 2026 CAPTAIN SOLUCE. Code sous licence [PolyForm Noncommercial 1.0.0](LICENSE) : vous pouvez l'utiliser, le modifier et le partager à des fins non commerciales, en conservant la mention « Required Notice » du fichier `LICENSE`. L'usage commercial demande un accord : voir [USAGE-COMMERCIAL.md](USAGE-COMMERCIAL.md).
+Auteur : Vincent Pleux. © 2026 Vincent Pleux et CAPTAIN SOLUCE. Code sous licence [PolyForm Noncommercial 1.0.0](LICENSE) : vous pouvez l'utiliser, le modifier et le partager à des fins non commerciales, en conservant la mention « Required Notice » du fichier `LICENSE`. L'usage commercial demande un accord : voir [USAGE-COMMERCIAL.md](USAGE-COMMERCIAL.md).
 
 Le logo et la mascotte, y compris leurs tracés présents dans le code, ne sont pas couverts par cette licence : tous droits réservés. Logo d'origine : Jean-Christophe Quensière, alias BOB.
