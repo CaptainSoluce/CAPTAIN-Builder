@@ -19,6 +19,8 @@ Les modèles sont dans la constante `PRESETS` : `n` nom, `k` catégorie (`e` ém
 
 L'outil n'envoie rien. Le code est chargé depuis GitHub, qui reçoit donc l'adresse IP des visiteurs. Sur le site, le dessin en cours n'est pas conservé après un rechargement : il faut télécharger le SVG.
 
-## Crédits
+## Droits
 
-Logo d'origine : Jean-Christophe Quensière, alias BOB. Aucune licence de réutilisation n'est accordée à ce jour sur le code, le logo et la mascotte.
+© 2026 CAPTAIN SOLUCE. Code sous licence [PolyForm Noncommercial 1.0.0](LICENSE) : vous pouvez l'utiliser, le modifier et le partager à des fins non commerciales, en conservant la mention « Required Notice » du fichier `LICENSE`. L'usage commercial demande un accord : voir [USAGE-COMMERCIAL.md](USAGE-COMMERCIAL.md).
+
+Le logo et la mascotte, y compris leurs tracés présents dans le code, ne sont pas couverts par cette licence : tous droits réservés. Logo d'origine : Jean-Christophe Quensière, alias BOB.
